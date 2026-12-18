@@ -1,102 +1,579 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Berger Haustechnik – Heizung · Sanitär · Bad (Demo)</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berger Haustechnik – Wärme für Musterstadt (3D-Demo)</title>
+<meta name="claude:search" content="Immersive 3D-Demo-Website für einen Heizungs- und Sanitärbetrieb. Beim Scrollen fliegt die Kamera durch eine verschneite Winternacht mit Schneefall und leuchtenden Häusern auf ein Haus mit rauchendem Schornstein zu, durchs Fenster in den Heizungsraum, wo der Frost am Bildschirmrand schmilzt und die Temperatur auf 21 Grad steigt. Danach Leistungen, Notdienst und Kontakt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root{--blue:#1b4a63; --blue2:#2c6e91; --red:#d64541; --ink:#1f2933; --ink2:#52606d; --bg:#f5f7f9; --line:#dde3e8;}
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
-  body{font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); line-height:1.6;}
-  .wrap{max-width:1020px; margin:0 auto; padding:0 22px;}
-  nav{background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10;}
-  .nav-inner{display:flex; align-items:center; height:64px; gap:20px;}
-  .logo{font-weight:800; font-size:1.2rem; color:var(--blue); text-decoration:none;}
-  .logo span{color:var(--red);}
-  .notruf{margin-left:auto; background:var(--red); color:#fff; font-weight:700; padding:10px 18px; border-radius:999px; text-decoration:none; font-size:.9rem;}
-  .notruf:hover{background:#b93835;}
-  .hero{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%); color:#fff; padding:80px 0;}
-  .hero h1{font-size:clamp(1.8rem,4.5vw,2.6rem); margin-bottom:14px;}
-  .hero p{max-width:560px; color:#d5e3ec; font-size:1.1rem; margin-bottom:26px;}
-  .btn{display:inline-block; background:var(--red); color:#fff; font-weight:700; padding:13px 26px; border-radius:999px; text-decoration:none;}
-  .btn:hover{filter:brightness(1.1);}
-  .btn.light{background:#fff; color:var(--blue); margin-left:10px;}
-  .badges{display:flex; gap:22px; margin-top:30px; flex-wrap:wrap; font-size:.9rem; color:#bcd2de;}
-  .badges b{display:block; color:#fff; font-size:1.15rem;}
-  section{padding:64px 0;}
-  h2{font-size:1.7rem; color:var(--blue); margin-bottom:8px;}
-  .sub{color:var(--ink2); margin-bottom:32px;}
-  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
-  @media(max-width:800px){.grid{grid-template-columns:1fr;}}
-  .tile{background:#fff; border:1px solid var(--line); border-radius:12px; padding:24px; box-shadow:0 4px 16px rgba(27,74,99,.06);}
-  .tile .ico{font-size:1.9rem;}
-  .tile h3{margin:10px 0 6px; font-size:1.05rem;}
-  .tile p{color:var(--ink2); font-size:.93rem;}
-  .alt{background:var(--bg);}
-  .why{display:grid; grid-template-columns:repeat(4,1fr); gap:18px; text-align:center;}
-  @media(max-width:800px){.why{grid-template-columns:repeat(2,1fr);}}
-  .why div{background:#fff; border-radius:12px; padding:22px 12px; border:1px solid var(--line);}
-  .why b{display:block; font-size:1.5rem; color:var(--blue);}
-  .why span{font-size:.85rem; color:var(--ink2);}
-  .cta{background:var(--blue); color:#fff; text-align:center;}
-  .cta h2{color:#fff;}
-  .cta p{color:#c9dae4; margin-bottom:24px;}
-  footer{background:#12303f; color:#9fb8c6; font-size:.85rem; padding:28px 0; text-align:center;}
-  footer a{color:#fff;}
-  .demo-banner{background:#ffedd5; color:#7c3f0f; text-align:center; font-size:.85rem; padding:8px 14px;}
+:root{--night:#03060d;--amber:#ffb347;--ember:#ff7a1a;--ice:#8fd0ff;--txt:#f3f5f9;--dim:#9aa6ba}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--night);color:var(--txt)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.big{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;text-transform:uppercase;line-height:.9}
+
+canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;height:100svh;display:block;z-index:0}
+.track{height:900vh;position:relative;z-index:1}
+
+.top{position:fixed;inset:0 0 auto;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,4vw,40px)}
+.brand{font-family:"Big Shoulders Display",sans-serif;font-weight:700;font-size:1.4rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.brand span{color:var(--amber)}
+.sos{display:flex;align-items:center;gap:.6em;text-decoration:none;font-weight:700;font-size:.9rem;padding:.6em 1.1em;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.demo{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:30;font-size:12px;color:var(--dim);background:rgba(0,0,0,.55);padding:4px 12px;border-radius:999px;white-space:nowrap}
+.demo a{color:var(--amber)}
+
+/* Frost am Bildschirmrand, schmilzt mit steigender Temperatur */
+#frost{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:1}
+/* Fortschritt */
+.bar{position:fixed;right:clamp(10px,2vw,24px);top:50%;translate:0 -50%;z-index:20;height:40vh;width:2px;background:rgba(255,255,255,.12);border-radius:2px}
+.bar i{position:absolute;left:0;top:0;width:100%;height:0;background:linear-gradient(var(--ice),var(--amber));border-radius:2px}
+
+/* Texte */
+.ui{position:fixed;inset:0;z-index:10;pointer-events:none}
+.cap{position:absolute;left:clamp(16px,6vw,90px);right:clamp(16px,6vw,90px);opacity:0}
+.cap h1,.cap h2{font-size:clamp(3.2rem,11vw,9.5rem);text-shadow:0 4px 40px rgba(0,0,0,.55)}
+.cap p{max-width:34ch;font-size:clamp(1rem,1.6vw,1.25rem);color:#dfe5f0;margin-top:1rem;text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.cap .w{display:inline-block;overflow:hidden;vertical-align:top}
+.cap .w>span{display:inline-block;will-change:transform}
+.c1{top:16vh}.c2{bottom:14vh}.c3{top:14vh}
+.cold{color:var(--ice)}.warm{color:var(--amber)}
+.temp{position:absolute;right:clamp(30px,6vw,80px);top:84px;text-align:right}
+.temp b{display:block;font-family:"Big Shoulders Display",sans-serif;font-weight:900;font-size:clamp(3.5rem,10vw,8rem);line-height:.85;font-variant-numeric:tabular-nums}
+.temp small{color:var(--dim);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+.hint{position:absolute;left:50%;bottom:54px;translate:-50% 0;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:#c8d2e2;text-align:center}
+.hint i{display:block;width:1px;height:40px;margin:10px auto 0;background:linear-gradient(#c8d2e2,transparent);animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.svc{position:absolute;left:clamp(16px,6vw,90px);top:50%;width:min(520px,88vw);translate:0 -50%;padding:34px;border-radius:24px;background:rgba(14,9,5,.55);border:1px solid rgba(255,179,71,.4);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);opacity:0;box-shadow:0 30px 80px -30px rgba(255,122,26,.45)}
+.svc .n{color:var(--amber);font-weight:700;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase}
+.svc h3{font-size:clamp(2.4rem,6vw,4rem);margin:.4rem 0 .8rem}
+.svc p{color:#eadfd2}
+#load{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--night);transition:opacity .8s}
+#load b{font-family:"Big Shoulders Display",sans-serif;font-size:1.4rem;letter-spacing:.3em;color:var(--dim)}
+#load.done{opacity:0;pointer-events:none}
+
+.after{position:relative;z-index:2;background:linear-gradient(rgba(11,7,4,0),#120a05 18%,#1c1209);padding:200px clamp(16px,6vw,90px) 140px}
+.after .grid{max-width:1200px;margin:auto;display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start}
+.after h2{font-size:clamp(3rem,8vw,6.5rem)}
+.after h2 em{font-style:normal;color:var(--amber)}
+.after .lead{color:#d8cfc2;font-size:1.15rem;margin:1.4rem 0 2rem;max-width:40ch}
+.callbig{display:inline-flex;flex-direction:column;text-decoration:none;padding:22px 30px;border-radius:20px;background:linear-gradient(135deg,var(--ember),var(--amber));color:#1a0d02;box-shadow:0 20px 60px -20px rgba(255,122,26,.7)}
+.callbig small{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.75rem}
+.callbig b{font-family:"Big Shoulders Display",sans-serif;font-size:2.4rem;line-height:1}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:2.4rem}
+.facts b{display:block;font-family:"Big Shoulders Display",sans-serif;font-size:2.4rem;color:var(--amber)}
+.facts span{color:#b9ad9e;font-size:.9rem}
+form{display:grid;gap:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);padding:30px;border-radius:24px}
+form h3{font-size:2rem;margin-bottom:.4rem}
+label{font-size:.85rem;color:#c9bfb2}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:.85em 1em;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.3);color:#fff}
+select option{color:#000}
+input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button{font:inherit;font-weight:700;padding:1em;border:0;border-radius:12px;background:var(--amber);color:#1a0d02;cursor:pointer;min-height:44px}
+footer{position:relative;z-index:2;background:#1c1209;color:#8e8273;font-size:.85rem;padding:24px clamp(16px,6vw,90px) 60px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.nogl{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;z-index:3;color:var(--dim)}
+@media(max-width:820px){
+  .after .grid{grid-template-columns:1fr}
+  .temp{top:auto;bottom:70px;right:24px}
+  .hint{display:none}
+  .c2{bottom:auto;top:16vh}
+  .svc{left:50%;translate:-50% -50%}
+}
+@media(prefers-reduced-motion:reduce){.dot,.hint i{animation:none}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div class="demo-banner">🔍 Demo-Website – erstellt von <b>LokalSuite</b>. So könnte Ihre Firmenseite aussehen.</div>
-<nav><div class="wrap nav-inner">
-  <a class="logo" href="#">Berger <span>Haustechnik</span></a>
-  <a class="notruf" href="tel:+490000000000">🚨 24h-Notdienst: 0000 / 000 00 00</a>
-</div></nav>
+<div id="load"><b>WÄRME LÄDT …</b></div>
+<canvas id="gl"></canvas>
+<canvas id="frost"></canvas>
 
-<header class="hero"><div class="wrap">
-  <h1>Heizung ausgefallen? Bad-Traum geplant?<br>Wir sind Ihr Meisterbetrieb vor Ort.</h1>
-  <p>Seit über 20 Jahren kümmert sich Berger Haustechnik um Heizung, Sanitär und Badsanierung – schnell, sauber und zum fairen Preis.</p>
-  <a class="btn" href="#kontakt">Termin anfragen</a>
-  <a class="btn light" href="#leistungen">Unsere Leistungen</a>
-  <div class="badges">
-    <div><b>20+ Jahre</b>Meisterbetrieb</div>
-    <div><b>24h</b>Notdienst</div>
-    <div><b>4,9 ★</b>Google-Bewertungen</div>
+<header class="top">
+  <a class="brand" href="#start">Berger <span>Haustechnik</span></a>
+  <a class="sos" href="tel:+490000000000"><span class="dot" aria-hidden="true"></span>Notdienst 24 h</a>
+</header>
+<div class="demo">3D-Demo von <a href="https://lokalsuite.de">LokalSuite</a> · Musterfirma, Zahlen sind Beispiele</div>
+<div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+
+<div class="ui">
+  <div class="cap c1" data-a="0" data-b=".12">
+    <h1 class="big split">Draußen<br><span class="cold">minus 8 Grad.</span></h1>
+    <p>Die Nacht ist lang, der Winter in Franken auch. Und genau jetzt muss die Heizung laufen.</p>
   </div>
-</div></header>
-
-<section id="leistungen"><div class="wrap">
-  <h2>Unsere Leistungen</h2>
-  <p class="sub">Vom tropfenden Hahn bis zur kompletten Heizungsmodernisierung.</p>
-  <div class="grid">
-    <div class="tile"><div class="ico">🔥</div><h3>Heizung &amp; Wärmepumpe</h3><p>Beratung, Einbau und Wartung – inklusive Förder-Check für Ihre neue Wärmepumpe.</p></div>
-    <div class="tile"><div class="ico">🛁</div><h3>Badsanierung</h3><p>Ihr Traumbad aus einer Hand: Planung, Fliesen, Installation – alles koordiniert von uns.</p></div>
-    <div class="tile"><div class="ico">🚿</div><h3>Sanitär &amp; Notdienst</h3><p>Rohrbruch, Verstopfung, undichte Leitung? Wir sind schnell da – auch nachts und am Wochenende.</p></div>
+  <div class="cap c2" data-a=".2" data-b=".34">
+    <h2 class="big split">Drinnen soll's<br><span class="warm">warm sein.</span></h2>
+    <p>Damit das so bleibt, schauen wir einmal genauer hin.</p>
   </div>
-</div></section>
-
-<section class="alt"><div class="wrap">
-  <h2>Warum Berger?</h2>
-  <p class="sub">Zahlen, die für sich sprechen.</p>
-  <div class="why">
-    <div><b>1.200+</b><span>zufriedene Kunden</span></div>
-    <div><b>45 Min.</b><span>Ø Reaktionszeit im Notfall</span></div>
-    <div><b>Festpreis</b><span>vor Arbeitsbeginn</span></div>
-    <div><b>5 Profis</b><span>im eingespielten Team</span></div>
+  <div class="cap c3" data-a=".52" data-b=".62">
+    <h2 class="big split">Dafür sorgen<br><span class="warm">wir.</span></h2>
+    <p>Berger Haustechnik, Meisterbetrieb für Heizung, Sanitär und Bad. Seit 2004 in Musterstadt.</p>
   </div>
-</div></section>
+  <div class="svc" data-a=".64" data-b=".74"><span class="n">01 · Heizung</span><h3 class="big">Wärmepumpe &amp; Heizung</h3><p>Beratung, Einbau und Wartung. Wir rechnen ehrlich durch, ob sich der Umstieg bei Ihnen lohnt, und kümmern uns um den Förderantrag.</p></div>
+  <div class="svc" data-a=".75" data-b=".85"><span class="n">02 · Bad</span><h3 class="big">Badsanierung</h3><p>Vom alten Fliesenbad zum Wohlfühlbad. Planung, Fliesen und Installation aus einer Hand, mit festem Zeitplan.</p></div>
+  <div class="svc" data-a=".86" data-b=".96"><span class="n">03 · Notdienst</span><h3 class="big">Rohrbruch? Wir kommen.</h3><p>Tag und Nacht, auch am Wochenende. Im Umkreis von 25 km meist in unter einer Stunde.</p></div>
+  <div class="temp" id="temp" aria-hidden="true"><b id="tval">−8°</b><small id="tlab">Außentemperatur</small></div>
+  <div class="hint" id="hint">Scrollen<i></i></div>
+</div>
 
-<section class="cta" id="kontakt"><div class="wrap">
-  <h2>Jetzt unverbindlich anfragen</h2>
-  <p>Rufen Sie an oder schreiben Sie uns per WhatsApp – wir melden uns noch am selben Tag.</p>
-  <a class="btn" href="tel:+490000000000">📞 0000 / 000 00 00</a>
-  <a class="btn light" href="#">💬 WhatsApp schreiben</a>
-</div></section>
+<main id="start">
+  <div class="track" id="track"></div>
+  <section class="after" id="kontakt">
+    <div class="grid">
+      <div>
+        <h2 class="big">Kalt zuhause?<br><em>Rufen Sie an.</em></h2>
+        <p class="lead">Ob neue Heizung, neues Bad oder Notfall mitten in der Nacht: Bei uns sprechen Sie direkt mit dem Meister.</p>
+        <a class="callbig" href="tel:+490000000000"><small>24-h-Notdienst</small><b>0000 / 000 00 00</b></a>
+        <div class="facts">
+          <div><b>20+</b><span>Jahre Meisterbetrieb</span></div>
+          <div><b>Ø 45 min</b><span>im Notfall vor Ort</span></div>
+          <div><b>Festpreis</b><span>vor Arbeitsbeginn</span></div>
+        </div>
+      </div>
+      <form id="f">
+        <h3 class="big">Rückruf anfordern</h3>
+        <div><label for="n">Name</label><input id="n" name="name" autocomplete="name" required></div>
+        <div><label for="t">Telefon</label><input id="t" name="tel" type="tel" autocomplete="tel" required></div>
+        <div><label for="a">Worum geht's?</label><select id="a" name="anliegen"><option>Heizung / Wärmepumpe</option><option>Badsanierung</option><option>Wartung</option><option>Notfall</option></select></div>
+        <div><label for="m">Nachricht (optional)</label><textarea id="m" name="msg" rows="3"></textarea></div>
+        <button type="submit" id="send">Rückruf anfordern</button>
+      </form>
+    </div>
+  </section>
+</main>
+<footer><span>© Berger Haustechnik GmbH (Musterfirma) · Musterstraße 12 · 00000 Musterstadt</span><span><a href="#">Impressum</a> · <a href="#">Datenschutz</a> · Website von <a href="https://lokalsuite.de">LokalSuite</a></span></footer>
 
-<footer><div class="wrap">
-  Berger Haustechnik GmbH (Musterfirma) · Musterstraße 12 · 00000 Musterstadt · Impressum · Datenschutz<br>
-  Demo-Website von <a href="index.html">LokalSuite</a> – Websites für Handwerksbetriebe
-</div></footer>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a), 0, 1);
+const ease = t => t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+
+// ---------- Renderer ----------
+const canvas = $('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  $('load').classList.add('done');
+  const d = document.createElement('div');
+  d.className = 'nogl';
+  d.textContent = 'Ihr Browser kann die 3D-Ansicht nicht anzeigen. Scrollen Sie einfach weiter zum Kontakt.';
+  document.body.appendChild(d);
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const scene = new THREE.Scene();
+const COLD = new THREE.Color('#0a1526'), WARM = new THREE.Color('#2a1408');
+scene.background = COLD.clone();
+scene.fog = new THREE.FogExp2(COLD.clone(), 0.016);
+
+const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 900);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.9, 0.6, 0.8);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+// ---------- Hilfen: Texturen aus Canvas ----------
+function softDot(inner = 'rgba(255,255,255,1)') {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, inner); gr.addColorStop(.4, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const dotTex = softDot();
+
+function stripeTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 8;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 128, 8);
+  const gr = g.createLinearGradient(0, 0, 128, 0);
+  gr.addColorStop(0, '#000'); gr.addColorStop(.45, '#ff8a2a'); gr.addColorStop(.55, '#ffd28a'); gr.addColorStop(1, '#000');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 8);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ---------- Licht ----------
+scene.add(new THREE.HemisphereLight('#3a5288', '#0b0f1a', 0.9));
+const moonLight = new THREE.DirectionalLight('#9fb8ff', 1.6);
+moonLight.position.set(-40, 60, -30); scene.add(moonLight);
+
+// Mond und Sterne
+const moon = new THREE.Mesh(new THREE.SphereGeometry(5, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.0, 1.7), fog: false }));
+moon.position.set(-70, 70, -160); scene.add(moon);
+{
+  const n = 1500, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const th = rnd() * Math.PI * 2, ph = Math.acos(rnd() * .9), r = 400;
+    pos.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) + 20, r * Math.sin(ph) * Math.sin(th)], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, color: '#dfe8ff', fog: false, transparent: true, opacity: .8 })));
+}
+
+// ---------- Boden ----------
+{
+  const g = new THREE.PlaneGeometry(500, 500, 160, 160); g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
+    const h = (Math.sin(x * .05) * Math.cos(z * .04) * 3 + Math.sin(x * .13 + z * .07) * 1.2) * seg(r, 16, 60) + seg(r, 90, 240) * 14;
+    p.setY(i, h);
+  }
+  g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#d6e2f4', roughness: .95 })));
+}
+
+// ---------- Häuser ----------
+const wallMat = new THREE.MeshStandardMaterial({ color: '#2a3550', roughness: .9 });
+const snowMat = new THREE.MeshStandardMaterial({ color: '#eef3fb', roughness: .8 });
+const winColor = new THREE.Color(3.2, 1.7, .6);
+
+function makeHouse(w, h, d, opts = {}) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+  body.position.y = h / 2; g.add(body);
+  const ov = .7, rh = w * .36;
+  const shape = new THREE.Shape([new THREE.Vector2(-w / 2 - ov, 0), new THREE.Vector2(w / 2 + ov, 0), new THREE.Vector2(0, rh)]);
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: d + 1, bevelEnabled: false }), [wallMat, snowMat]);
+  roof.position.set(0, h, -d / 2 - .5); g.add(roof);
+  const wins = [];
+  const wm = new THREE.MeshBasicMaterial({ color: winColor.clone(), transparent: true });
+  (opts.windows || [[-w * .26, h * .55], [w * .26, h * .55]]).forEach(([x, y, s = Math.min(w, h) * .3]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), rnd() > .25 || opts.main ? wm : new THREE.MeshBasicMaterial({ color: '#141a28' }));
+    m.position.set(x, y, d / 2 + .02); g.add(m); wins.push(m);
+    const sill = new THREE.Mesh(new THREE.BoxGeometry(s * 1.15, .12, .3), snowMat);
+    sill.position.set(x, y - s / 2 - .05, d / 2 + .1); g.add(sill);
+  });
+  return { g, wins, wm };
+}
+
+// Hauptgebäude: 10 breit, 6 hoch, 8 tief, Front bei z = 4
+const W = 10, H = 6, D = 8;
+const main = makeHouse(W, H, D, { main: true, windows: [[-2.6, 3.2, 1.8], [2.6, 3.2, 1.8], [0, 7.3, 1.1]] });
+scene.add(main.g);
+const mainWin = main.wins[0];
+mainWin.material = main.wm.clone(); // eigenes Material für das Fenster, durch das wir fliegen
+// Fensterkreuze
+main.wins.slice(0, 2).forEach(wn => {
+  const fm = new THREE.MeshStandardMaterial({ color: '#1a2236' });
+  const a = new THREE.Mesh(new THREE.BoxGeometry(.1, 1.8, .06), fm), b = new THREE.Mesh(new THREE.BoxGeometry(1.8, .1, .06), fm);
+  a.position.copy(wn.position).z += .03; b.position.copy(a.position); main.g.add(a, b);
+  wn.userData.frame = [a, b];
+});
+// Tür
+{
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.5, .1), new THREE.MeshStandardMaterial({ color: '#3a2214', roughness: .7 }));
+  door.position.set(0, 1.25, D / 2 + .05); main.g.add(door);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.4, 1) }));
+  lamp.position.set(.95, 2.7, D / 2 + .25); main.g.add(lamp);
+}
+// Schornstein
+const chimTop = new THREE.Vector3(2.4, 10.3, -1);
+{
+  const c = new THREE.Mesh(new THREE.BoxGeometry(.9, 3.2, .9), new THREE.MeshStandardMaterial({ color: '#3b2a26', roughness: .9 }));
+  c.position.set(2.4, 8.7, -1); main.g.add(c);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.1, .2, 1.1), snowMat); cap.position.set(2.4, 10.3, -1); main.g.add(cap);
+}
+// Wärmepumpe draußen
+{
+  const hp = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.1, .6), new THREE.MeshStandardMaterial({ color: '#cfd7e4', roughness: .5, metalness: .2 }));
+  box.position.y = .55; hp.add(box);
+  const fan = new THREE.Mesh(new THREE.CircleGeometry(.38, 24), new THREE.MeshStandardMaterial({ color: '#6c7890' }));
+  fan.position.set(-.3, .55, .31); hp.add(fan);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, .12, .7), snowMat); top.position.y = 1.15; hp.add(top);
+  hp.position.set(6.3, 0, 2.6); scene.add(hp);
+}
+// Warmes Licht fällt aus den Fenstern auf den Schnee
+const spill = new THREE.PointLight('#ff9a45', 60, 22, 2); spill.position.set(-1, 3, 6.5); scene.add(spill);
+
+// Dorf drumherum
+for (let i = 0; i < 16; i++) {
+  const a = rnd() * Math.PI * 2, r = 28 + rnd() * 45;
+  const x = Math.cos(a) * r, z = Math.sin(a) * r - 10;
+  if (z > 10 && x < 5 && x > -45) continue; // Flugbahn frei halten
+  const h = makeHouse(6 + rnd() * 4, 4 + rnd() * 2, 6 + rnd() * 3);
+  h.g.position.set(x, 0, z); h.g.rotation.y = Math.atan2(-x, -z) + (rnd() - .5) * .6;
+  scene.add(h.g);
+}
+
+// Bäume (Instanzen)
+{
+  const n = 320;
+  const trunkG = new THREE.ConeGeometry(1, 1, 7); trunkG.translate(0, .5, 0);
+  const tree = new THREE.InstancedMesh(trunkG, new THREE.MeshStandardMaterial({ color: '#0d2a24', roughness: 1 }), n * 2);
+  const tip = new THREE.InstancedMesh(trunkG, snowMat, n * 2);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3();
+  let k = 0;
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * Math.PI * 2, r = 14 + rnd() * 110;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if ((z > 3 && z < 80 && x > -40 && x < 6) || (Math.abs(x) < 9 && Math.abs(z) < 9)) continue;
+    const hgt = 5 + rnd() * 7;
+    for (let j = 0; j < 2; j++) {
+      const hh = hgt * (j ? .55 : .75), y = j ? hgt * .45 : .3;
+      m.compose(v.set(x, y, z), q, s.set(hgt * .28 * (j ? .7 : 1), hh, hgt * .28 * (j ? .7 : 1)));
+      tree.setMatrixAt(k, m);
+      m.compose(v.set(x, y + hh * .62, z), q, s.set(hgt * .1 * (j ? .7 : 1), hh * .38, hgt * .1 * (j ? .7 : 1)));
+      tip.setMatrixAt(k, m); k++;
+    }
+  }
+  tree.count = tip.count = k; scene.add(tree, tip);
+}
+
+// ---------- Schnee ----------
+const SN = 5000;
+const snowPos = new Float32Array(SN * 3), snowVel = new Float32Array(SN);
+for (let i = 0; i < SN; i++) {
+  snowPos.set([(rnd() - .5) * 140, rnd() * 50, (rnd() - .5) * 140 + 20], i * 3);
+  snowVel[i] = .6 + rnd() * .9;
+}
+const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snowM = new THREE.PointsMaterial({ map: dotTex, size: .28, color: '#ffffff', transparent: true, depthWrite: false, opacity: .95 });
+const snow = new THREE.Points(snowGeo, snowM); scene.add(snow);
+
+// ---------- Rauch ----------
+const smokes = [];
+const smokeMat = new THREE.SpriteMaterial({ map: dotTex, color: '#aab6cc', transparent: true, depthWrite: false, opacity: .4 });
+for (let i = 0; i < 36; i++) {
+  const sp = new THREE.Sprite(smokeMat.clone()); sp.userData.t = i / 36; scene.add(sp); smokes.push(sp);
+}
+
+// ---------- Innenraum ----------
+const inside = new THREE.Group(); scene.add(inside);
+{
+  const room = new THREE.Mesh(new THREE.BoxGeometry(W - .4, H - .3, D - .4), new THREE.MeshStandardMaterial({ color: '#7a4422', roughness: .9, side: THREE.BackSide }));
+  room.position.y = (H - .3) / 2 + .05; inside.add(room);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W - .5, D - .5), new THREE.MeshStandardMaterial({ color: '#3a2212', roughness: .6 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = .08; inside.add(floor);
+}
+// Wärmepumpen-Inneneinheit mit Display
+const dispCanvas = document.createElement('canvas'); dispCanvas.width = 256; dispCanvas.height = 112;
+const dispTex = new THREE.CanvasTexture(dispCanvas); dispTex.colorSpace = THREE.SRGBColorSpace;
+let lastDisp = null;
+function drawDisp(t) {
+  if (t === lastDisp) return; lastDisp = t;
+  const g = dispCanvas.getContext('2d');
+  g.fillStyle = '#111'; g.fillRect(0, 0, 256, 112);
+  g.fillStyle = t < 15 ? '#8fd0ff' : '#ffb347';
+  g.font = '900 78px "Big Shoulders Display", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText((t < 0 ? '−' : '') + Math.abs(t) + '°C', 128, 60);
+  dispTex.needsUpdate = true;
+}
+drawDisp(-8);
+const white = new THREE.MeshStandardMaterial({ color: '#efe9e0', roughness: .35, metalness: .1 });
+{
+  const unit = new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.5, .7), white); unit.position.set(.9, 2.7, -3.35); inside.add(unit);
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(1.15, .5), new THREE.MeshBasicMaterial({ map: dispTex, toneMapped: false }));
+  disp.position.set(.9, 3.35, -2.99); inside.add(disp);
+  const led = new THREE.Mesh(new THREE.CircleGeometry(.05, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, 1.6, .4) }));
+  led.position.set(.35, 2.85, -2.99); inside.add(led);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, 3.6, 32), white); tank.position.set(3.1, 1.85, -2.9); inside.add(tank);
+  // Heizkörper
+  for (let i = 0; i < 8; i++) {
+    const r = new THREE.Mesh(new THREE.CapsuleGeometry(.09, 1.4, 4, 8), white); r.position.set(-3.2 + i * .24, 1.3, -3.6); inside.add(r);
+  }
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.4, .08, .4), new THREE.MeshStandardMaterial({ color: '#5a3a22' })); shelf.position.set(-2.4, 3.9, -3.55); inside.add(shelf);
+}
+// Rohre mit fließender Wärme
+const flowTex = stripeTex();
+const pipeMat = new THREE.MeshStandardMaterial({ color: '#b8683a', metalness: .7, roughness: .3, emissive: '#ffffff', emissiveMap: flowTex, emissiveIntensity: 0 });
+[
+  [[.5, 1.45, -3.35], [.5, .5, -3.6], [-1.5, .5, -3.65], [-2.6, .5, -3.65], [-2.6, .62, -3.6]],
+  [[1.3, 1.45, -3.35], [1.3, .9, -3.5], [2.3, .9, -3.5], [2.4, 1.0, -3.2]],
+  [[1.7, 3.6, -3.35], [2.6, 3.6, -3.4], [3.1, 3.9, -3.0], [3.1, 3.7, -2.9]],
+  [[3.9, 2.4, -2.9], [4.6, 2.4, -2.9], [4.65, 5.4, -2.9]],
+].forEach(pts => {
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'catmullrom', .1);
+  inside.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 64, .075, 10, false), pipeMat));
+});
+flowTex.repeat.set(4, 1);
+// Lichter innen
+const inLight = new THREE.PointLight('#ffa050', 0, 18, 2); inLight.position.set(-.5, 4.6, 0); inside.add(inLight);
+const unitGlow = new THREE.PointLight('#ff8a3a', 0, 6, 2); unitGlow.position.set(.9, 1.2, -2.2); inside.add(unitGlow);
+// Warme Staubteilchen im Licht
+const DN = 400, dustPos = new Float32Array(DN * 3);
+for (let i = 0; i < DN; i++) dustPos.set([(rnd() - .5) * 9, rnd() * 5.5, (rnd() - .5) * 7], i * 3);
+const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustM = new THREE.PointsMaterial({ map: dotTex, size: .06, color: new THREE.Color(2.4, 1.4, .6), transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending });
+inside.add(new THREE.Points(dustGeo, dustM));
+
+// ---------- Kameraflug ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const camPath = new THREE.CatmullRomCurve3([V(8, 30, 78), V(-20, 15, 50), V(-14, 6, 26), V(-6.5, 3.8, 13), V(-2.6, 3.25, 7.5), V(-2.6, 3.2, 4.6), V(-2.5, 3.0, 2.4), V(-1.6, 2.8, 1.3)], false, 'centripetal');
+const lookPath = new THREE.CatmullRomCurve3([V(0, 5, 0), V(0, 4.5, 0), V(-1, 3.8, 1), V(-2.6, 3.3, 4), V(-2.6, 3.2, 0), V(-2.2, 3.1, -2), V(0, 2.8, -3.4), V(.9, 2.7, -3.4)], false, 'centripetal');
+
+// ---------- Frost-Overlay ----------
+const frost = $('frost'), fg = frost.getContext('2d');
+function drawFrost() {
+  const w = frost.width = innerWidth, h = frost.height = innerHeight;
+  const gr = fg.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .75);
+  gr.addColorStop(0, 'rgba(200,225,255,0)'); gr.addColorStop(.6, 'rgba(200,225,255,.18)'); gr.addColorStop(1, 'rgba(230,242,255,.75)');
+  fg.fillStyle = gr; fg.fillRect(0, 0, w, h);
+  fg.strokeStyle = 'rgba(235,245,255,.35)'; fg.lineWidth = 1;
+  const r0 = Math.min(w, h) * .42;
+  for (let i = 0; i < 260; i++) {
+    let x, y; do { x = rnd() * w; y = rnd() * h; } while (Math.hypot(x - w / 2, y - h / 2) < r0 + rnd() * 120);
+    let a = rnd() * Math.PI * 2, len = 10 + rnd() * 50;
+    fg.beginPath(); fg.moveTo(x, y);
+    for (let j = 0; j < 4; j++) { x += Math.cos(a) * len / 4; y += Math.sin(a) * len / 4; a += (rnd() - .5) * 1.2; fg.lineTo(x, y);
+      if (rnd() > .5) { fg.moveTo(x, y); fg.lineTo(x + Math.cos(a + 1) * len / 5, y + Math.sin(a + 1) * len / 5); fg.moveTo(x, y); } }
+    fg.stroke();
+  }
+}
+
+// ---------- Texte: Wörter einzeln einfliegen lassen ----------
+document.querySelectorAll('.split').forEach(h => {
+  const walk = n => [...n.childNodes].forEach(c => {
+    if (c.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      c.textContent.split(/(\s+)/).forEach(t => {
+        if (!t.trim()) { frag.append(t); return; }
+        const w = document.createElement('span'); w.className = 'w';
+        const i = document.createElement('span'); i.textContent = t; w.append(i); frag.append(w);
+      });
+      c.replaceWith(frag);
+    } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+  });
+  walk(h);
+});
+const caps = [...document.querySelectorAll('[data-a]')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b, words: [...el.querySelectorAll('.w>span')] }));
+
+// ---------- Größe ----------
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h);
+  camera.aspect = w / h; camera.fov = w < h ? 72 : 55; camera.updateProjectionMatrix();
+  drawFrost();
+}
+addEventListener('resize', resize); resize();
+
+// Maus bewegt die Kamera leicht mit
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; });
+
+// ---------- Scroll ----------
+const track = $('track');
+let target = 0, p = 0;
+const readScroll = () => { target = clamp(scrollY / (track.offsetHeight - innerHeight), 0, 1); };
+addEventListener('scroll', readScroll, { passive: true }); readScroll(); p = target;
+if (location.hash.startsWith('#p=')) { p = target = +location.hash.slice(3); } // für Vorschaubilder
+
+const tval = $('tval'), tlab = $('tlab'), tempEl = $('temp'), hint = $('hint'), barfill = $('barfill');
+const tmpC = new THREE.Color(), camPos = new THREE.Vector3(), look = new THREE.Vector3();
+let lastT = performance.now();
+
+function frame(now) {
+  const dt = Math.min((now - lastT) / 1000, .05); lastT = now;
+  p += (target - p) * (reduce ? 1 : Math.min(1, dt * 6)); // weich nachziehen
+
+  // Kamera
+  const u = ease(seg(p, 0, .75));
+  camPath.getPoint(u, camPos); lookPath.getPoint(u, look);
+  const orbit = seg(p, .75, 1);
+  camPos.x += Math.sin(orbit * Math.PI) * .9; camPos.z -= orbit * .4;
+  mouse.sx += (mouse.x - mouse.sx) * .05; mouse.sy += (mouse.y - mouse.sy) * .05;
+  const mAmt = u < .8 ? 1.4 : .25;
+  camera.position.set(camPos.x + mouse.sx * mAmt, camPos.y - mouse.sy * mAmt * .6, camPos.z);
+  camera.lookAt(look);
+
+  // Übergang drinnen/draußen
+  const inK = seg(p, .42, .48); // 0 draußen, 1 drinnen
+  mainWin.material.opacity = 1 - seg(p, .41, .44);
+  mainWin.userData.frame.forEach(f => f.visible = p < .44);
+  bloom.strength = lerp(.9, .55, inK) + Math.max(0, 1 - Math.abs(p - .44) / .03) * 2.2;
+  renderer.toneMappingExposure = 1 + Math.max(0, 1 - Math.abs(p - .44) / .025) * 1.6;
+  scene.fog.color.lerpColors(COLD, WARM, inK); scene.background.copy(scene.fog.color);
+  scene.fog.density = lerp(.016, .03, inK);
+  snowM.opacity = .95 * (1 - seg(p, .39, .44));
+  snow.visible = snowM.opacity > .01;
+
+  const warmK = seg(p, .48, .64);
+  inLight.intensity = 40 * seg(p, .41, .5);
+  unitGlow.intensity = 3 * warmK;
+  pipeMat.emissiveIntensity = 1.6 * warmK;
+  dustM.opacity = .8 * seg(p, .46, .56);
+
+  // Temperatur
+  const t = Math.round(-8 + 29 * warmK);
+  tval.textContent = (t < 0 ? '−' : '') + Math.abs(t) + '°';
+  tval.style.color = t < 5 ? '#8fd0ff' : t < 15 ? '#ffd59a' : '#ffb347';
+  tlab.textContent = warmK > 0 ? 'Raumtemperatur' : 'Außentemperatur';
+  tempEl.style.opacity = 1 - seg(p, .62, .66);
+  drawDisp(t);
+  frost.style.opacity = (1 - warmK) * (1 - seg(p, .42, .47) * .5);
+
+  hint.style.opacity = 1 - seg(p, 0, .03);
+  barfill.style.height = (p * 100) + '%';
+
+  caps.forEach(c => {
+    const k = .025;
+    const inn = c.a === 0 ? 1 : seg(p, c.a, c.a + k), out = 1 - seg(p, c.b - k, c.b);
+    c.el.style.opacity = Math.min(inn, out);
+    c.words.forEach((w, i) => {
+      const wi = c.a === 0 ? 1 : seg(p, c.a + i * .004, c.a + k + i * .004);
+      w.style.transform = `translateY(${(1 - wi) * 110}%) rotate(${(1 - wi) * 6}deg)`;
+    });
+    if (!c.words.length) c.el.style.transform = `translateY(${(1 - Math.min(inn, out)) * 30}px)`;
+  });
+
+  if (!reduce) {
+    // Schneefall
+    const pa = snowGeo.attributes.position;
+    for (let i = 0; i < SN; i++) {
+      let y = pa.array[i * 3 + 1] - snowVel[i] * dt * 3;
+      pa.array[i * 3] += Math.sin(now * .0006 + i) * dt * .6;
+      if (y < 0) y = 50;
+      pa.array[i * 3 + 1] = y;
+    }
+    pa.needsUpdate = true;
+    // Rauch
+    smokes.forEach(s => {
+      s.userData.t = (s.userData.t + dt * .07) % 1;
+      const k = s.userData.t;
+      s.position.set(chimTop.x + Math.sin(k * 6 + now * .0004) * .6 + k * 5, chimTop.y + k * 14, chimTop.z - k * 2);
+      s.scale.setScalar(1 + k * 7);
+      s.material.opacity = .45 * Math.sin(Math.PI * Math.min(1, k * 1.3)) * (1 - inK);
+    });
+    // Wärme fließt
+    flowTex.offset.x -= dt * .5;
+    // Staub schwebt
+    const da = dustGeo.attributes.position;
+    for (let i = 0; i < DN; i++) { let y = da.array[i * 3 + 1] + dt * .12; if (y > 5.6) y = .1; da.array[i * 3 + 1] = y; }
+    da.needsUpdate = true;
+  }
+
+  composer.render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(t => { lastT = t; frame(t); setTimeout(() => $('load').classList.add('done'), 300); });
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  $('send').textContent = 'Danke! (Demo, es wurde nichts gesendet)';
+  e.target.reset();
+});
+
+</script>
 </body>
 </html>
