@@ -5,10 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kohle &amp; Bun – Smashburger (Demo)</title>
 <meta name="description" content="Demo-Website von LokalSuite: Restaurant mit Online-Bestellung, Tischreservierung und Scroll-Animation.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="restaurant/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="restaurant/film-quer-start.webp" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="restaurant/film-hoch-start.webp" media="(max-aspect-ratio: 1/1)">
 <style>
+@font-face{font-family:'Anton';src:url("restaurant/anton.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:'Archivo';src:url("restaurant/archivo.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:'Courier Prime';src:url("restaurant/courier-prime-400.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:'Courier Prime';src:url("restaurant/courier-prime-700.woff2") format("woff2");font-weight:700;font-display:swap}
 :root{
   --night:#0A0807; --coal:#12100E; --card:#1A1614; --card-2:#221D19;
   --gold:#F2A93B; --gold-2:#FFD37A; --red:#E23A2C; --red-dk:#B32A1F;
@@ -38,6 +42,8 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
 .ls-bar b{color:var(--gold)}
 
 .nav{position:sticky;top:0;z-index:50;background:rgba(10,8,7,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{transition:background .35s,border-color .35s}
+.nav.frei{background:linear-gradient(rgba(10,8,7,.72),rgba(10,8,7,0));backdrop-filter:none;-webkit-backdrop-filter:none;border-color:transparent;background-clip:padding-box}
 .nav-in{display:flex;align-items:center;gap:1.6rem;height:70px}
 .logo{display:flex;flex-direction:column;line-height:1;text-decoration:none}
 .logo b{font-family:'Anton',sans-serif;font-size:1.32rem;letter-spacing:.01em}
@@ -51,33 +57,109 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
 .cart-btn.bump{animation:bump .42s ease}
 @keyframes bump{0%,100%{transform:scale(1)}35%{transform:scale(1.14)}}
 
-/* Hero: Karte kippt beim Scrollen auf, der Burger geht dabei auf */
-.hero-scroll{min-height:190vh;position:relative;padding:clamp(2rem,5vw,3.5rem) 0 clamp(5rem,16vh,11rem)}
-.hero-scroll::before{content:"";position:absolute;inset:0;background:radial-gradient(58% 42% at 50% 58%,rgba(242,169,59,.16),transparent 68%),radial-gradient(40% 32% at 50% 78%,rgba(226,58,44,.13),transparent 70%);pointer-events:none}
-.grain{position:absolute;inset:0;opacity:.35;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:3px 3px}
-.hero-persp{position:relative;z-index:2;perspective:1000px}
-.hero-head{max-width:940px;margin-inline:auto;text-align:center;will-change:transform}
-.hero-head .hero-lead{margin-inline:auto}
-.hero-head .hero-cta,.hero-head .proof{justify-content:center}
-
-.card3d{
-  max-width:1024px;margin:clamp(1.5rem,4vw,3rem) auto 0;width:100%;
-  border:3px solid rgba(246,242,234,.14);border-radius:30px;
-  background:var(--card-2);padding:clamp(.5rem,1.4vw,1.2rem);
-  transform-style:preserve-3d;will-change:transform;
-  box-shadow:0 9px 20px #0000004a,0 37px 37px #00000042,0 84px 50px #00000026,0 149px 60px #0000000a;
-}
-.card3d-in{
-  position:relative;height:clamp(360px,58vw,600px);border-radius:22px;overflow:hidden;
-  background:radial-gradient(70% 70% at 50% 45%,#1b1613,var(--night));
-  display:grid;place-items:center;
-}
-.scroll-hint{display:inline-flex;align-items:center;gap:.6rem;margin-top:1.8rem;font-family:'Courier Prime',monospace;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);transition:opacity .4s}
-.scroll-hint i{width:18px;height:18px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-style:normal;font-size:.62rem;animation:nudge 1.7s ease-in-out infinite}
+/* Burger-Film: Die Buehne bleibt stehen, der Film laeuft mit dem Scrollen mit */
+.film{position:relative;height:720vh;margin-top:-71px;padding:0;background:var(--night)}
+.buehne{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--night)}
+/* Der Rahmen legt fest, welcher Ausschnitt des Bildes zu sehen ist: quer sitzt der Burger rechts, hochkant in der Mitte */
+.rahmen{--h:max(95lvh,56.25vw);position:absolute;height:var(--h);width:calc(var(--h)*16/9);left:calc((100vw - var(--h)*16/9)*.86);bottom:min(0px,calc((100lvh - var(--h))*.5));transform:translate3d(var(--mx,0),calc(var(--my,0px) + var(--ruck,0px)),0) scale(1.025);will-change:transform;-webkit-mask-image:linear-gradient(transparent,#000 7%);mask-image:linear-gradient(transparent,#000 7%)}
+.rahmen img,.rahmen canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bild{opacity:0}#bild.da{opacity:1}
+#funken{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.schatten{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,8,7,.86),rgba(10,8,7,.55) 24%,rgba(10,8,7,0) 46%),linear-gradient(0deg,var(--night),rgba(10,8,7,0) 13%)}
+.szenen{position:absolute;inset:0;width:min(100% - 2.4rem,1320px);margin-inline:auto}
+.nav .wrap{width:min(100% - 2.4rem,1320px)}
+.szene{position:absolute;left:0;top:calc(50% + 28px);width:min(35%,460px);transform:translateY(-50%);pointer-events:none}
+.szene.kopf{width:min(43%,540px)}
+.szene .hero-cta .btn{padding:.9rem 1.4rem}
+.szene>*{opacity:0;transform:translateY(34px);transition:opacity .32s ease,transform .5s cubic-bezier(.3,.7,.3,1)}
+.szene.an>*{opacity:1;transform:none;transition-duration:.6s,.8s}
+.szene.an>:nth-child(2){transition-delay:.07s}.szene.an>:nth-child(3){transition-delay:.14s}.szene.an>:nth-child(4){transition-delay:.2s}
+.szene.an a,.szene.an button{pointer-events:auto}
+.szene:not(.an) a,.szene:not(.an) button{visibility:hidden}
+.szene h1{font-size:clamp(2.8rem,min(7.4vw,12.6vh),7.4rem);line-height:.95}
+.szene h1 .g{color:var(--gold);display:block}
+.szene h2{font-size:clamp(2.2rem,min(4.6vw,9vh),4.8rem)}
+.szene p{margin-top:1.15rem;max-width:36ch;color:rgba(246,242,234,.76);text-wrap:pretty}
+.szene .grad{font-family:'Anton',Impact,sans-serif;font-size:clamp(4.6rem,min(10.5vw,20vh),10.4rem);line-height:.9;letter-spacing:-.01em;color:var(--gold);font-variant-numeric:tabular-nums;margin:0 0 .12em;max-width:none;white-space:nowrap}
+.szene .preis{font-family:'Anton',Impact,sans-serif;font-size:clamp(2.4rem,min(4.6vw,8.6vh),4.6rem);line-height:1;color:var(--gold);margin-top:.9rem;max-width:none}
+/* Bauplan: kleiner Burger, der zeigt, welche Lage gerade im Bild ist */
+.bauplan{position:absolute;left:0;bottom:calc(100lvh - 100svh + 1.7rem);display:flex;align-items:center;gap:1.1rem}
+.lagen{display:flex;flex-direction:column;gap:3px;width:58px}
+.lagen button{display:flex;flex-direction:column;gap:3px;width:100%;padding:0;position:relative}
+.lagen button::after{content:"";position:absolute;inset:-2px -12px}
+.lagen i{display:block;height:4px;border-radius:3px;background:rgba(246,242,234,.26);margin-inline:3px;transition:background .3s,transform .3s}
+.lagen .bun{height:15px;border-radius:14px 14px 3px 3px;margin-inline:2px}.lagen .bun.u{height:8px;border-radius:3px 3px 8px 8px}
+.lagen .breit{margin-inline:0}.lagen .patty{height:6px}
+.lagen button:hover i{background:rgba(246,242,234,.6)}
+.lagen .jetzt i{transform:scaleX(1.12)}
+.lagen .jetzt .bun{background:#D98A3A}.lagen .jetzt .zwiebel{background:#A8507F}.lagen .jetzt .gurke{background:#9DB03C}.lagen .jetzt .patty{background:#8A4B28}.lagen .jetzt .kaese{background:#FFB02E}.lagen .jetzt .tomate{background:#E23A2C}.lagen .jetzt .salat{background:#6FB02E}
+.scroll-hint{position:absolute;left:50%;bottom:calc(100lvh - 100svh + 1.1rem);transform:translateX(-50%);white-space:nowrap;pointer-events:none;display:inline-flex;align-items:center;gap:.6rem;font-family:'Courier Prime',monospace;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);transition:opacity .4s}
+.scroll-hint i{width:20px;height:20px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-style:normal;font-size:.66rem;animation:nudge 1.7s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
-.hero h1{font-size:clamp(2.9rem,7.6vw,5.2rem)}
-.hero h1 .g{color:var(--gold)}
-.hero-lead{margin-top:1.4rem;max-width:52ch;color:var(--mute)}
+.film-ende{height:clamp(2rem,6vh,4rem)}
+
+@media (max-aspect-ratio:1/1){
+  .film{height:640vh}
+  .rahmen{--h:max(100lvh,177.78vw);width:calc(var(--h)*9/16);left:calc((100vw - var(--h)*9/16)*.5);bottom:calc((100lvh - var(--h))*.55);-webkit-mask-image:none;mask-image:none}
+  .schatten{background:linear-gradient(0deg,var(--night) 3%,rgba(10,8,7,.88) 24%,rgba(10,8,7,0) 50%)}
+  .buehne.anfang .schatten{background:linear-gradient(180deg,rgba(10,8,7,.85) 34%,rgba(10,8,7,0) 56%),linear-gradient(0deg,var(--night) 2%,rgba(10,8,7,0) 20%)}
+  .szene{top:auto;bottom:calc(100lvh - 100svh + 1.8rem);width:100%;max-width:34rem;transform:none}
+  /* Hochkant: Text oben, Burger in der Mitte, Knoepfe unten */
+  .szene.kopf{top:calc(71px + clamp(.8rem,3.4svh,2.6rem));bottom:calc(100lvh - 100svh + 1.4rem);width:100%;max-width:none}
+  .szene.kopf .hero-cta{position:absolute;left:0;right:0;bottom:0;margin:0;flex-wrap:nowrap}
+  .szene.kopf .btn{flex:1 1 0;padding-inline:.6rem;white-space:nowrap}
+  .szene h1{font-size:clamp(2.7rem,min(14.4vw,8.4svh),6.4rem)}
+  .szene h1 .g{display:inline}
+  .szene h2{font-size:clamp(2.2rem,min(10.6vw,6.4svh),4.6rem)}
+  .szene p{margin-top:.8rem;max-width:44ch}
+  .szene .grad{font-size:clamp(4rem,min(21vw,13svh),9rem)}
+  .szene .preis{font-size:clamp(2.2rem,10vw,4rem);margin-top:.5rem}
+  .bauplan,.scroll-hint,.szene .proof,.nur-breit{display:none}
+}
+.lagen{transition:opacity .4s}.buehne.anfang .lagen{opacity:0;pointer-events:none}
+@media (max-height:840px) and (min-aspect-ratio:1/1){.szene .proof{display:none}}
+@media (max-aspect-ratio:1/1) and (max-height:740px){.szene .tag{display:none}}
+@media (max-width:560px){.szene .hero-cta{gap:.55rem;margin-top:1.2rem}.szene .hero-cta .btn{font-size:.8rem;letter-spacing:.03em}.szene .tag{margin-bottom:.9rem;font-size:.62rem;letter-spacing:.12em}}
+
+/* Reduzierte Bewegung: alles untereinander, je Zutat ein Standbild */
+.film.ruhig{height:auto;padding-bottom:3rem;overflow:hidden}
+.film.ruhig .buehne{position:relative;height:auto;overflow:visible}
+.film.ruhig .rahmen{height:max(88vh,56.25vw);bottom:auto;top:0}
+.film.ruhig .szenen{position:relative;inset:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2.6rem 1.8rem}
+.film.ruhig .szene{position:static;transform:none;width:auto}
+.film.ruhig .szene.kopf{grid-column:1/-1;min-height:92vh;max-width:460px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:80px}
+.film.ruhig .bauplan,.film.ruhig #funken,.film.ruhig .scroll-hint{display:none}
+.film.ruhig .szene .grad{font-size:4.6rem}
+.film.ruhig .szene[data-bild="1"]{grid-column:1/-1}
+.stand{width:100%;height:auto;border-radius:16px;margin-bottom:1.2rem;display:block}
+/* Handy: Bestellleiste unten offen -> Text und Hinweis ruecken darueber */
+body .toast{white-space:nowrap}
+@media (max-width:960px){
+  body:has(.mobile-bar.show) .toast{bottom:5.7rem}
+  body:has(.mobile-bar.show) .szene:not(.kopf){bottom:calc(100lvh - 100svh + 5.9rem)}
+}
+/* Ruhige Fassung hochkant */
+.film.ruhig .schatten{inset:0 0 auto;height:max(88vh,56.25vw)}
+@media (max-aspect-ratio:1/1){
+  .film.ruhig .rahmen,.film.ruhig .schatten{height:max(100svh,177.78vw)}
+  .film.ruhig .rahmen{width:calc(max(100svh,177.78vw)*9/16);left:calc((100vw - max(100svh,177.78vw)*9/16)*.5)}
+  .film.ruhig .schatten{background:linear-gradient(180deg,rgba(10,8,7,.85) 34%,rgba(10,8,7,0) 56%),linear-gradient(0deg,var(--night) 2%,rgba(10,8,7,0) 20%)}
+  .film.ruhig .szene.kopf{position:relative;top:auto;bottom:auto;justify-content:flex-start;padding-top:calc(71px + clamp(.8rem,3.4svh,2.6rem));min-height:calc(100svh - 1.4rem);max-width:none}
+}
+/* Handy quer: wenig Hoehe, also nur das Noetige */
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  .szene .tag,.bauplan,.scroll-hint,.nur-breit{display:none}
+  .szene.kopf{padding-top:46px}
+  .szene p{margin-top:.6rem;font-size:.95rem}
+  .szene .hero-cta{margin-top:1rem;flex-wrap:nowrap}
+  .szene .btn{white-space:nowrap;padding:.8rem 1.1rem}
+}
+/* Fast quadratische Fenster: schmalere Textspalte, Burger etwas weiter rechts */
+@media (min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){
+  .rahmen{left:calc((100vw - var(--h)*16/9)*.76)}
+  .film:not(.ruhig) .szene{width:clamp(270px,27vw,400px)}
+  .szene .tag,.szene .grad{white-space:nowrap}
+}
 .tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'Courier Prime',monospace;font-weight:700;font-size:.7rem;text-transform:uppercase;letter-spacing:.2em;border:1px solid rgba(242,169,59,.42);color:var(--gold);padding:.4rem .9rem;border-radius:999px;margin-bottom:1.5rem}
 .hero-cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.95rem 1.7rem;border-radius:999px;font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;transition:.2s}
@@ -94,28 +176,6 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
 .a1{background:linear-gradient(135deg,#C97F2E,#E8A94F)} .a2{background:linear-gradient(135deg,#7A4A2B,#B06E24)} .a3{background:linear-gradient(135deg,#5F8A3C,#8FBF5F)}
 .proof small{display:block;font-size:.78rem;color:var(--mute)}
 .stars{color:var(--gold);letter-spacing:.18em;font-size:.82rem}
-
-/* Burger – Bild-Layer, oeffnen sich beim Scrollen */
-.stage{position:relative;display:grid;place-items:center;width:100%;height:100%}
-.glow{position:absolute;width:74%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(242,169,59,.34),transparent 63%);filter:blur(28px)}
-.burger{position:relative;height:94%;aspect-ratio:760/1140;transform-origin:center center;filter:drop-shadow(0 26px 34px rgba(0,0,0,.6))}
-.layer{
-  position:absolute;inset:0;will-change:transform;
-  background-image:url("burger.png");
-  background-image:image-set(url("burger.webp") type("image/webp"),url("burger.png") type("image/png"));
-  background-size:100% 100%;background-position:center;background-repeat:no-repeat;
-}
-.l1{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 21.5%,transparent 22.7%);mask-image:linear-gradient(to bottom,#000 0,#000 21.5%,transparent 22.7%)}
-.l2{-webkit-mask-image:linear-gradient(to bottom,transparent 20.3%,#000 21.5%,#000 34.0%,transparent 35.2%);mask-image:linear-gradient(to bottom,transparent 20.3%,#000 21.5%,#000 34.0%,transparent 35.2%)}
-.l3{-webkit-mask-image:linear-gradient(to bottom,transparent 32.8%,#000 34.0%,#000 46.5%,transparent 47.7%);mask-image:linear-gradient(to bottom,transparent 32.8%,#000 34.0%,#000 46.5%,transparent 47.7%)}
-.l4{-webkit-mask-image:linear-gradient(to bottom,transparent 45.3%,#000 46.5%,#000 54.5%,transparent 55.7%);mask-image:linear-gradient(to bottom,transparent 45.3%,#000 46.5%,#000 54.5%,transparent 55.7%)}
-.l5{-webkit-mask-image:linear-gradient(to bottom,transparent 53.3%,#000 54.5%,#000 61.0%,transparent 62.2%);mask-image:linear-gradient(to bottom,transparent 53.3%,#000 54.5%,#000 61.0%,transparent 62.2%)}
-.l6{-webkit-mask-image:linear-gradient(to bottom,transparent 59.8%,#000 61.0%,#000 69.5%,transparent 70.7%);mask-image:linear-gradient(to bottom,transparent 59.8%,#000 61.0%,#000 69.5%,transparent 70.7%)}
-.l7{-webkit-mask-image:linear-gradient(to bottom,transparent 68.3%,#000 69.5%,#000 80.5%,transparent 81.7%);mask-image:linear-gradient(to bottom,transparent 68.3%,#000 69.5%,#000 80.5%,transparent 81.7%)}
-.l8{-webkit-mask-image:linear-gradient(to bottom,transparent 79.3%,#000 80.5%,#000 100%);mask-image:linear-gradient(to bottom,transparent 79.3%,#000 80.5%,#000 100%)}
-.badge-round{position:absolute;right:5%;bottom:8%;width:104px;height:104px;border-radius:50%;background:var(--card);border:1px solid rgba(242,169,59,.5);display:grid;place-content:center;text-align:center;box-shadow:0 16px 34px rgba(0,0,0,.5);z-index:5}
-.badge-round b{font-family:'Anton',sans-serif;font-size:1.55rem;color:var(--gold);display:block;line-height:1}
-.badge-round span{font-family:'Courier Prime',monospace;font-size:.55rem;letter-spacing:.16em;color:var(--mute);display:block;margin-top:.3rem}
 
 .stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 .stat{display:flex;gap:.9rem;align-items:center;padding:1.35rem 1.2rem;border-right:1px solid var(--line)}
@@ -230,17 +290,14 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
 .mobile-bar .m-total{font-family:'Courier Prime',monospace;font-weight:700;font-size:.85rem}
 .mobile-bar .btn{margin-left:auto;padding:.7rem 1.2rem;font-size:.82rem}
 
-.toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,160%);background:var(--gold);color:var(--night);padding:.8rem 1.35rem;border-radius:999px;font-weight:700;font-size:.87rem;z-index:90;transition:transform .35s cubic-bezier(.2,.8,.3,1);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.toast{position:fixed;left:50%;bottom:2rem;transform:translate(-50%,calc(100% + 3rem));background:var(--gold);color:var(--night);padding:.8rem 1.35rem;border-radius:999px;font-weight:700;font-size:.87rem;z-index:90;transition:transform .35s cubic-bezier(.2,.8,.3,1);box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .toast.show{transform:translate(-50%,0)}
 
 @media (max-width:960px){
-  .hero-scroll{min-height:150vh;padding-bottom:clamp(3rem,10vh,6rem)}
-  .card3d{border-width:2px;border-radius:22px}
-  .card3d-in{height:clamp(260px,64vw,380px);border-radius:16px}
-  .badge-round{width:84px;height:84px;right:3%;bottom:5%}
   .res-grid,.hours{grid-template-columns:1fr}
   .menu-grid{grid-template-columns:1fr}
   .nav-links{display:none}
+  .cart-btn{margin-left:auto}
   .stats{grid-template-columns:1fr 1fr}
   .stat:nth-child(2){border-right:0}
   .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
@@ -270,48 +327,70 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
   </div>
 </header>
 
-<main id="top" class="hero">
+<main id="top">
 
-<section class="hero-scroll" id="heroScroll">
-  <div class="grain"></div>
-  <div class="wrap hero-persp">
-
-    <div class="hero-head" id="heroHead">
-      <span class="tag">Seit 2016 · 100 % Rind aus der Region</span>
-      <h1>Frisch. Heiß.<br><span class="g">Mit Liebe gemacht.</span></h1>
-      <p class="hero-lead">Zwei Patties, flach gedrückt auf 250 °C, Cheddar drüber, Bun aus der Backstube nebenan. Mehr braucht kein Mensch.</p>
-      <div class="hero-cta">
-        <a href="#karte" class="btn btn-red">Jetzt bestellen →</a>
-        <a href="#reservieren" class="btn btn-ghost">Tisch reservieren</a>
-      </div>
-      <div class="proof">
-        <div class="avatars"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
-        <div><span class="stars">★★★★★</span><small>10.000+ zufriedene Gäste</small></div>
-      </div>
-      <span class="scroll-hint" id="scrollHint"><i>↓</i> Scrollen und zusehen</span>
+<section class="film" id="film" aria-label="So entsteht der Klassiker">
+  <div class="buehne anfang" id="buehne">
+    <div class="rahmen" id="rahmen">
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="restaurant/film-hoch-start.webp"><img src="restaurant/film-quer-start.webp" alt="Doppelter Smashburger mit Cheddar, Salat, Tomate, roter Zwiebel und Gurke vor glühender Kohle" width="1600" height="900" fetchpriority="high"></picture>
+      <canvas id="bild" aria-hidden="true"></canvas>
     </div>
+    <div class="schatten"></div>
+    <canvas id="funken" aria-hidden="true"></canvas>
 
-    <div class="card3d" id="card3d">
-      <div class="card3d-in">
-        <div class="stage">
-          <div class="glow"></div>
-          <div class="burger" id="burger" role="img" aria-label="Burger mit Cheddar, Bacon, Salat und Tomate">
-            <div class="layer l1" data-y="23.5"></div>
-            <div class="layer l2" data-y="13.0"></div>
-            <div class="layer l3" data-y="5.0"></div>
-            <div class="layer l4" data-y="-2.25"></div>
-            <div class="layer l5" data-y="-6.5"></div>
-            <div class="layer l6" data-y="-11.25"></div>
-            <div class="layer l7" data-y="-16.5"></div>
-            <div class="layer l8" data-y="-24.0"></div>
-          </div>
-          <div class="badge-round"><b>100%</b><span>PREMIUM</span></div>
+    <div class="szenen">
+      <div class="szene kopf an" data-von="-1" data-bis=".075">
+        <span class="tag">Seit 2016 · 100 % Rind aus der Region</span>
+        <h1>Frisch. Heiß. <span class="g">Mit Liebe gemacht.</span></h1>
+        <p>Zwei Patties, flach gedrückt auf 250&nbsp;°C, Cheddar drüber<span class="nur-breit">, Bun aus der Backstube nebenan. Mehr braucht kein Mensch</span>.</p>
+        <div class="hero-cta">
+          <a href="#karte" class="btn btn-red">Jetzt bestellen →</a>
+          <a href="#reservieren" class="btn btn-ghost">Tisch reservieren</a>
+        </div>
+        <div class="proof">
+          <div class="avatars"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+          <div><span class="stars">★★★★★</span><small>10.000+ zufriedene Gäste</small></div>
+        </div>
+      </div>
+      <div class="szene" data-von=".20" data-bis=".345" data-bild=".28">
+        <h2>Oben drauf: Brioche.</h2>
+        <p>Morgens in der Backstube nebenan gebacken, bei uns in Butter geröstet. Innen klebt schon die Haussauce.</p>
+      </div>
+      <div class="szene" data-von=".385" data-bis=".505" data-bild=".45">
+        <h2>Zwiebel und Gurke.</h2>
+        <p>Dünn geschnitten und selbst eingelegt. Das ist der Knack zwischen Bun und Fleisch.</p>
+      </div>
+      <div class="szene" data-von=".535" data-bis=".655" data-bild=".59">
+        <p class="grad" aria-label="250 Grad"><span id="grad">20</span> °C</p>
+        <h2>Flach aufs Eisen.</h2>
+        <p>Zwei Patties, 100 % Rind vom Hof Bergmann. Außen Kruste, innen saftig, und der Cheddar läuft drüber.</p>
+      </div>
+      <div class="szene" data-von=".685" data-bis=".775" data-bild=".72">
+        <h2>Tomate und Salat.</h2>
+        <p>Heute Morgen auf dem Wochenmarkt geholt.</p>
+      </div>
+      <div class="szene" data-von=".90" data-bis="2" data-bild="1">
+        <h2>Fertig ist der Klassiker.</h2>
+        <p class="preis">9,90 €</p>
+        <div class="hero-cta">
+          <button class="btn btn-red" data-bon="b1">Auf den Bon</button>
+          <a href="#karte" class="btn btn-ghost">Ganze Karte</a>
+        </div>
+      </div>
+      <div class="bauplan">
+        <div class="lagen" id="bauplan" role="group" aria-label="Zu einer Zutat springen">
+          <button data-ab=".16" data-zu=".28" aria-label="Brioche-Bun"><i class="bun"></i></button>
+          <button data-ab=".37" data-zu=".45" aria-label="Zwiebel und Gurke"><i class="zwiebel"></i><i class="gurke"></i></button>
+          <button data-ab=".51" data-zu=".60" aria-label="Patties und Cheddar"><i class="kaese breit"></i><i class="patty"></i><i class="kaese breit"></i><i class="patty"></i></button>
+          <button data-ab=".67" data-zu=".73" aria-label="Tomate und Salat"><i class="tomate"></i><i class="salat breit"></i></button>
+          <button data-ab=".80" data-zu="1" aria-label="Fertiger Burger"><i class="bun u"></i></button>
         </div>
       </div>
     </div>
-
+    <span class="scroll-hint" id="scrollHint"><i>↓</i> Scrollen und zusehen</span>
   </div>
 </section>
+<div class="film-ende"></div>
 
 <div class="wrap"><div class="stats rev">
   <div class="stat"><svg viewBox="0 0 24 24"><path d="M3 11h18M4 11a8 8 0 0 1 16 0M4 15h16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/></svg><div><b>15+</b><span>Signature Burger</span></div></div>
@@ -424,7 +503,7 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
   <div class="wrap">
     <span class="brand">Kohle &amp; Bun</span>
     <p>Musterbetrieb · Röstgasse 7 · 00000 Musterstadt · Impressum · Datenschutz</p>
-    <p style="margin-top:1rem">Demo-Website von <a href="index.html">LokalSuite</a> – Websites &amp; digitale Assistenten für Gastronomie &amp; Betriebe</p>
+    <p style="margin-top:1rem">Demo-Website von <a href="https://lokalsuite.de/">LokalSuite</a> – Websites &amp; digitale Assistenten für Gastronomie &amp; Betriebe</p>
   </div>
 </footer>
 
@@ -457,7 +536,7 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
   const eur=n=>n.toFixed(2).replace('.',',')+' €';
 
   const MENU=[
-    {id:'b1',cat:'burger',name:'Der Klassiker',desc:'Doppel-Smash, Cheddar, Röstzwiebel, Gurke, Hausmayo',price:9.90,badge:['top']},
+    {id:'b1',cat:'burger',name:'Der Klassiker',desc:'Doppel-Smash, Cheddar, Salat, Tomate, rote Zwiebel, Gurke, Haussauce',price:9.90,badge:['top']},
     {id:'b2',cat:'burger',name:'Kohle-Cheese',desc:'Dreifach Cheddar, karamellisierte Zwiebeln, Senf-Butter',price:11.50,badge:[]},
     {id:'b3',cat:'burger',name:'Feuerteufel',desc:'Jalapeño, Chipotle-Mayo, Bacon-Jam, Krautsalat',price:12.40,badge:['hot']},
     {id:'b4',cat:'burger',name:'Grünzeug',desc:'Erbsen-Patty, Räucherpaprika-Creme, Rucola, Tomate',price:10.90,badge:['veg']},
@@ -511,12 +590,15 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
   }
   grid.addEventListener('click',e=>{
     const b=e.target.closest('.add'); if(!b)return;
-    const id=b.dataset.id;
+    dazu(b.dataset.id);
+    b.classList.add('done'); setTimeout(()=>b.classList.remove('done'),600);
+  });
+  function dazu(id){
     cart.set(id,(cart.get(id)||0)+1); render();
     const btn=$('#cartBtn'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
-    b.classList.add('done'); setTimeout(()=>b.classList.remove('done'),600);
     toast(MENU.find(x=>x.id===id).name+' hinzugefügt');
-  });
+  }
+  document.addEventListener('bon:dazu',e=>dazu(e.detail));
   $('#bonBody').addEventListener('click',e=>{
     const p=e.target.closest('[data-p]'), m=e.target.closest('[data-m]');
     if(p){cart.set(p.dataset.p,cart.get(p.dataset.p)+1);render();}
@@ -585,62 +667,11 @@ section{padding:clamp(3.6rem,9vw,6.5rem) 0;position:relative}
   const wd=new Date().getDay();
   $('#hoursList').innerHTML=HOURS.map(a=>'<li class="'+(a[2]===wd?'today':'')+'"><span>'+a[0]+'</span><span>'+a[1]+(a[2]===wd?' · heute':'')+'</span></li>').join('');
 
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});
   $$('.rev').forEach(el=>io.observe(el));
 
-  /* --- Scroll-Steuerung -------------------------------------------------
-     Zwei Bewegungen auf einem Scroll-Fortschritt (0 = oben, 1 = durch):
-     1. Die Karte kippt aus 20 Grad in die Senkrechte und wird etwas kleiner.
-     2. Der Burger faechert sich in seine Ebenen auf (leicht versetzt).
-     Der Fortschritt entspricht dem Weg der Hero-Sektion durchs Fenster. */
-  const layers=$$('#burger .layer'), burger=$('#burger'), sec=$('#heroScroll'),
-        card=$('#card3d'), head=$('#heroHead'), hint=$('#scrollHint');
-  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const smooth=t=>t*t*(3-2*t);
-  const between=(p,a,b)=>clamp((p-a)/(b-a),0,1);
-  let target=0, current=0, running=false, mobile=innerWidth<=768;
-
-  function measure(){
-    mobile = innerWidth<=768;
-    const max = sec.offsetHeight - innerHeight;
-    target = max>0 ? clamp(-sec.getBoundingClientRect().top/max,0,1) : 1;
-    if(!running){ running=true; requestAnimationFrame(frame); }
-  }
-
-  function paint(p){
-    /* Karte: 20 Grad -> 0 Grad, Header wandert leicht nach oben */
-    const c = smooth(between(p,0,.62));
-    const rot   = 20 - 20*c;
-    const scale = mobile ? (.86+.14*c) : (1.05-.05*c);
-    card.style.transform = 'rotateX('+rot.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';
-    head.style.transform = 'translateY('+(-70*c).toFixed(1)+'px)';
-
-    /* Burger: aus dem gestapelten Zustand in acht Zutaten auseinander */
-    const b = smooth(between(p,.22,1));
-    burger.style.transform='scale('+(1.5-.5*b).toFixed(3)+')';
-    layers.forEach(l=>{
-      l.style.transform='translate3d(0,'+(+l.dataset.y*(1-b)).toFixed(2)+'%,0)';
-    });
-    if(hint) hint.style.opacity = p>.25 ? 0 : 1;
-  }
-
-  function frame(){
-    current += (target-current)*.12;
-    paint(current);
-    if(Math.abs(target-current)>.0005){ requestAnimationFrame(frame); }
-    else { current=target; paint(current); running=false; }
-  }
-
-  if(reduce){
-    sec.style.minHeight='auto';
-    paint(1);
-  } else {
-    addEventListener('scroll',measure,{passive:true});
-    addEventListener('resize',measure);
-    paint(0); measure();
-  }
 })();
 </script>
+<script src="restaurant/film.js"></script>
 </body>
 </html>
